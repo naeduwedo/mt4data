@@ -1,0 +1,16 @@
+import struct
+f = open('EURUSDd1.hst', 'rb')
+h = f.read(148)
+print('Version:', struct.unpack('<I', h[0:4])[0])
+print('Copyright:', h[4:68].split(b'\x00')[0].decode())
+print('Symbol:', h[68:80].split(b'\x00')[0].decode())
+print('Period:', struct.unpack('<I', h[80:84])[0], 'minutes')
+print('Digits:', struct.unpack('<I', h[84:88])[0])
+data = f.read()
+print('Bars:', len(data) // 44)
+print('File size verify:', 148 + len(data), 'bytes')
+# Show first bar
+bar = struct.unpack_from('<Idddd', data, 0)
+print('First bar time:', bar[0], '=', __import__('datetime').datetime.utcfromtimestamp(bar[0]))
+print('First bar OHLCC:', bar[1:5])
+f.close()
